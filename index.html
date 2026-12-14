@@ -190,9 +190,10 @@ function getEditableNodes(){
 }
 function assignKeys(){
  let ti=[...document.querySelectorAll('[data-edit-key]')].reduce((m,e)=>Math.max(m,Number((e.dataset.editKey||'t-1').slice(1))||0),-1)+1;
- getEditableNodes().forEach(el=>{if(!el.dataset.editKey)el.dataset.editKey='t'+ti++;});
+ getEditableNodes().filter(el=>!el.matches('.shot figcaption')).forEach(el=>{if(!el.dataset.editKey)el.dataset.editKey='t'+ti++;});
  let pi=[...document.querySelectorAll('[data-photo-key]')].reduce((m,e)=>Math.max(m,Number((e.dataset.photoKey||'p-1').slice(1))||0),-1)+1;
  document.querySelectorAll('.shot img').forEach(img=>{if(!img.dataset.photoKey)img.dataset.photoKey='p'+pi++;});
+ document.querySelectorAll('.shot figcaption').forEach(cap=>{const img=cap.closest('.shot')?.querySelector('img');if(img?.dataset.photoKey)cap.dataset.editKey='c'+img.dataset.photoKey;});
 }
 function safeMarkup(html){
  const doc=new DOMParser().parseFromString(html,'text/html');
