@@ -94,6 +94,21 @@ body{background:radial-gradient(ellipse at 50% 0%,#593348 0,transparent 42%),rad
 }
 @media(hover:none){.card:hover{transform:none}.card:hover .card-image,.shot:hover img{transform:none}}
 
+
+/* Editor sencillo y modo de lectura compartible */
+.editor-panel{width:min(920px,calc(100% - 32px));margin:0 auto 34px;padding:24px;border:1px solid #efb9c955;border-radius:14px;background:linear-gradient(145deg,#2c202d,#1c1720);box-shadow:0 18px 50px #0005}
+.editor-panel h2{font:500 1.8rem 'Playfair Display';margin:0 0 8px}.editor-panel p{color:var(--muted);font-size:.82rem;line-height:1.6;margin:0 0 16px}
+.editor-actions{display:flex;flex-wrap:wrap;gap:10px}.editor-btn{border:1px solid #efb9c977;background:#342432;color:var(--ink);border-radius:999px;padding:12px 18px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.editor-btn.primary{background:linear-gradient(135deg,#f0c4d2,#c982a0);color:#281b25;border-color:#f1c4d4;font-weight:700}
+.editor-status{display:block;color:var(--gold);font-size:.75rem;line-height:1.5;margin-top:13px;overflow-wrap:anywhere}
+body.edit-mode [data-edit-key]{outline:1px dashed #efb9c944;outline-offset:3px;cursor:text}
+body.edit-mode [data-edit-key]:focus{outline:2px solid var(--gold);background:#ffffff0b}
+.photo-edit{position:absolute;z-index:3;top:10px;right:10px;border:1px solid #fff9;background:#17121bd9;color:#fff;border-radius:999px;padding:8px 11px;font-size:.62rem;cursor:pointer;letter-spacing:.05em}
+.shot{position:relative}.share-mode .editor-panel,.share-mode .photo-edit{display:none!important}.share-mode [data-edit-key]{outline:0!important;cursor:default!important}
+.share-mode .intro{display:grid!important}.share-mode .intro .cta{display:none}.share-mode .site{display:block!important}
+.share-mode .intro{min-height:56svh}.share-mode .gift-stage{height:150px}.share-mode .gift{transform:scale(.72)}
+.share-mode .intro-copy{max-width:520px}
+@media(max-width:700px){.editor-panel{padding:19px}.editor-actions{display:grid;grid-template-columns:1fr}.editor-btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -145,14 +160,166 @@ body{background:radial-gradient(ellipse at 50% 0%,#593348 0,transparent 42%),rad
 </ol><p class="demo-tag">RAZONES PROVISIONALES · DESPUÉS PONDREMOS LAS DIEZ QUE TÚ ELIJAS</p></div></section>
 <footer class="footer">ERIKA & IAN · NUESTRA HISTORIA SIGUE ESCRIBIÉNDOSE ♡</footer>
 </main>
+
+<section class="editor-panel" id="editorPanel">
+  <h2>Tu espacio para preparar el regalo</h2>
+  <p>Toca cualquier texto para cambiarlo. En las fotos, pulsa «Cambiar foto». Tus cambios se guardan automáticamente en este dispositivo. Nadie necesita registrarse.</p>
+  <div class="editor-actions">
+    <button class="editor-btn" id="downloadBackup" type="button">Descargar copia</button>
+    <button class="editor-btn primary" id="makeShare" type="button">Generar enlace para Erika</button>
+  </div>
+  <span class="editor-status" id="editorStatus" aria-live="polite">Modo edición activo · Los cambios se guardan en este dispositivo.</span>
+  <div id="shareResult" hidden style="margin-top:14px">
+    <label for="shareUrl" style="display:block;color:var(--gold);font-size:.7rem;letter-spacing:.12em;margin-bottom:8px">ENLACE DE SOLO LECTURA</label>
+    <textarea id="shareUrl" readonly rows="3" style="width:100%;border:1px solid #ffffff30;border-radius:8px;background:#120e16;color:#fff;padding:12px;overflow-wrap:anywhere"></textarea>
+    <div class="editor-actions" style="margin-top:10px"><button class="editor-btn primary" id="copyShare" type="button">Copiar enlace</button></div>
+  </div>
+</section>
+
 <script>
+
 const intro=document.getElementById('intro'),site=document.getElementById('site'),gift=document.getElementById('gift');
-document.getElementById('openGift').addEventListener('click',()=>{gift.classList.add('open');setTimeout(()=>{intro.style.display='none';site.classList.add('show');window.scrollTo(0,0)},650)});
-function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('home').style.display=name==='home'?'block':'none';document.querySelector('.cards').style.display=name==='home'?'grid':'none';if(name!=='home')document.getElementById('page-'+name).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+const statusEl=document.getElementById('editorStatus');
+const STORAGE_KEY='erika-ian-wrapped-draft-v1';
+const SHARE_PREFIX='#wrapped=';
+let isShared=false;
+function setStatus(message){if(statusEl)statusEl.textContent=message;}
+function getEditableNodes(){
+ const selectors='.kicker,h1,.intro-copy,.tiny,.brand,.nav small,.hero h2,.hero p,.card-index,.card h3,.card p,.card-link,.page-title,.page-head p,.counter-label,.counter-caption,.counter-sub,.paris-intro,.reason-text,.shot figcaption,.footer';
+ return [...document.querySelectorAll(selectors)];
+}
+function assignKeys(){
+ getEditableNodes().forEach((el,i)=>el.dataset.editKey='t'+i);
+ document.querySelectorAll('.shot img').forEach((img,i)=>img.dataset.photoKey='p'+i);
+}
+function getState(){
+ const texts={};getEditableNodes().forEach(el=>{texts[el.dataset.editKey]=el.textContent;});
+ const photos={};document.querySelectorAll('.shot img').forEach(img=>{photos[img.dataset.photoKey]=img.src;});
+ return {version:1,texts,photos};
+}
+function applyState(state){
+ if(!state||state.version!==1)return;
+ Object.entries(state.texts||{}).forEach(([key,value])=>{const el=document.querySelector('[data-edit-key="'+key+'"]');if(el)el.textContent=String(value);});
+ Object.entries(state.photos||{}).forEach(([key,value])=>{const img=document.querySelector('[data-photo-key="'+key+'"]');if(img&&typeof value==='string'&&(value.startsWith('data:image/')||value.startsWith('https://')||value.startsWith('http://')))img.src=value;});
+}
+function base64UrlEncode(bytes){
+ let binary='';const chunk=0x8000;
+ for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));
+ return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function base64UrlDecode(str){
+ str=str.replace(/-/g,'+').replace(/_/g,'/');
+ while(str.length%4)str+='=';
+ const binary=atob(str),bytes=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ return bytes;
+}
+async function encodeState(state){
+ const raw=new TextEncoder().encode(JSON.stringify(state));
+ if(!('CompressionStream'in window))return 'plain.'+base64UrlEncode(raw);
+ const stream=new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'));
+ const compressed=new Uint8Array(await new Response(stream).arrayBuffer());
+ return 'gzip.'+base64UrlEncode(compressed);
+}
+async function decodeState(token){
+ const [kind,payload]=token.split('.',2);const bytes=base64UrlDecode(payload||'');
+ let raw=bytes;
+ if(kind==='gzip'&&'DecompressionStream'in window){
+   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+   raw=new Uint8Array(await new Response(stream).arrayBuffer());
+ }
+ return JSON.parse(new TextDecoder().decode(raw));
+}
+async function loadShared(){
+ if(!location.hash.startsWith(SHARE_PREFIX))return false;
+ try{
+   const token=decodeURIComponent(location.hash.slice(SHARE_PREFIX.length));
+   const state=await decodeState(token);applyState(state);
+   document.body.classList.add('share-mode');document.body.classList.remove('edit-mode');
+   document.getElementById('editorPanel')?.remove();
+   document.getElementById('openGift').style.display='none';
+   document.getElementById('intro').style.display='grid';
+   document.getElementById('site').classList.add('show');
+   return true;
+ }catch(error){setStatus('No se pudo abrir este enlace. Puede estar incompleto.');return false;}
+}
+function enableEditing(){
+ document.body.classList.add('edit-mode');
+ getEditableNodes().forEach(el=>{
+   el.contentEditable='true';el.spellcheck=true;
+   el.addEventListener('input',saveDraft);
+ });
+ document.querySelectorAll('.shot').forEach((figure,i)=>{
+   const img=figure.querySelector('img');if(!img)return;
+   const button=document.createElement('button');button.type='button';button.className='photo-edit';button.textContent='Cambiar foto';
+   button.addEventListener('click',()=>choosePhoto(img));figure.appendChild(button);
+ });
+}
+function saveDraft(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify(getState()));setStatus('Cambios guardados automáticamente en este dispositivo.');}
+ catch(e){setStatus('No se ha podido guardar el borrador. Descarga una copia para no perderlo.');}
+}
+function restoreDraft(){
+ try{const saved=localStorage.getItem(STORAGE_KEY);if(saved)applyState(JSON.parse(saved));}
+ catch(e){setStatus('No se pudo recuperar el último borrador guardado.');}
+}
+function choosePhoto(img){
+ const input=document.createElement('input');input.type='file';input.accept='image/*';
+ input.addEventListener('change',()=>{
+   const file=input.files&&input.files[0];if(!file)return;
+   const reader=new FileReader();
+   reader.onload=()=>{const image=new Image();image.onload=()=>{
+     const max=1000,scale=Math.min(1,max/Math.max(image.width,image.height));
+     const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
+     canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+     img.src=canvas.toDataURL('image/jpeg',.68);saveDraft();
+   };image.src=reader.result;};
+   reader.readAsDataURL(file);
+ });input.click();
+}
+document.getElementById('openGift').addEventListener('click',()=>{
+ gift.classList.add('open');setTimeout(()=>{intro.style.display='none';site.classList.add('show');window.scrollTo(0,0)},650);
+});
+function showPage(name){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById('home').style.display=name==='home'?'block':'none';
+ document.querySelector('.cards').style.display=name==='home'?'grid':'none';
+ if(name!=='home')document.getElementById('page-'+name).classList.add('active');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{if(!isShared&&document.body.classList.contains('edit-mode')&&document.activeElement?.isContentEditable)return;showPage(b.dataset.page);}));
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>showPage('home')));
 document.querySelectorAll('.shot img').forEach(img=>{img.addEventListener('error',()=>{img.style.display='none';img.parentElement.classList.add('image-failed')},{once:true})});
 const start=new Date(2023,10,2),now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
 document.getElementById('dayCount').textContent=Math.floor((today-start)/86400000).toLocaleString('es-ES');
+assignKeys();
+(async()=>{
+ isShared=await loadShared();
+ if(!isShared){restoreDraft();enableEditing();}
+})();
+document.getElementById('downloadBackup').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify(getState(),null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mi-wrapped-erika-ian.json';a.click();URL.revokeObjectURL(url);
+ setStatus('Copia descargada. Guárdala por si cambias de dispositivo.');
+});
+document.getElementById('makeShare').addEventListener('click',async()=>{
+ const button=document.getElementById('makeShare');button.disabled=true;button.textContent='Preparando enlace…';
+ try{
+   const token=await encodeState(getState());
+   const url=location.href.split('#')[0]+SHARE_PREFIX+encodeURIComponent(token);
+   if(url.length>1800000){setStatus('El enlace es demasiado grande. Prueba con menos fotos o imágenes más pequeñas.');}
+   else{
+     document.getElementById('shareUrl').value=url;document.getElementById('shareResult').hidden=false;
+     setStatus('Enlace creado. Es una copia de solo lectura; los próximos cambios no modificarán este enlace.');
+   }
+ }catch(e){setStatus('No se pudo crear el enlace. Descarga una copia e inténtalo con menos fotos.');}
+ finally{button.disabled=false;button.textContent='Generar enlace para Erika';}
+});
+document.getElementById('copyShare').addEventListener('click',async()=>{
+ const field=document.getElementById('shareUrl');
+ try{await navigator.clipboard.writeText(field.value);setStatus('Enlace copiado. Ya puedes enviárselo a Erika.');}
+ catch(e){field.focus();field.select();setStatus('Selecciona el enlace y cópialo.');}
+});
+
 </script>
 </body></html>
