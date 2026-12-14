@@ -108,6 +108,7 @@ body.edit-mode [data-edit-key]:focus{outline:2px solid var(--gold);background:#f
 /* En los enlaces compartidos se conserva la portada como primera pantalla.
    El contenido permanece oculto hasta pulsar "Abrir nuestro wrapped". */
 .share-mode .intro{display:grid!important;min-height:100svh}
+.share-mode .intro.closed{display:none!important}
 .share-mode .intro .cta{display:inline-block!important}
 .share-mode .site{display:none!important}
 .share-mode .site.show{display:block!important}
@@ -366,7 +367,14 @@ function choosePhoto(img){
  });input.click();
 }
 document.getElementById('openGift').addEventListener('click',()=>{
- gift.classList.add('open');setTimeout(()=>{intro.style.display='none';site.classList.add('show');window.scrollTo(0,0)},650);
+ gift.classList.add('open');
+ setTimeout(()=>{
+   intro.classList.add('closed');
+   intro.style.display='none';
+   site.style.display='';
+   site.classList.add('show');
+   window.scrollTo(0,0);
+ },650);
 });
 function showPage(name){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
