@@ -1,16 +1,18 @@
-# Nuestro pequeño universo
+# Erika & Ian — Relationship Wrapped
 
-Una página sorpresa para Erika e Ian: un pequeño resumen de su relación, presentado como un regalo que se abre.
+Una sorpresa digital en forma de regalo: abre la caja y descubre cuatro partes de nuestra historia.
 
-## Ver la página
-Activa GitHub Pages desde **Settings → Pages → Deploy from a branch → main → /(root) → Save**. Después GitHub publicará la web en:
+## Publicación
 
-https://09ianaf.github.io/10-razones-para-odiarte/
+Para publicar la página con GitHub Pages: **Settings → Pages → Deploy from a branch → main → /(root) → Save**.
 
-## Secciones incluidas
-1. Contador de días juntos (desde el 2 de noviembre de 2023).
-2. Galería de fotos de los dos (pendiente de añadir las fotos).
-3. Galería de París (pendiente de añadir las fotos).
-4. Diez razones por las que Ian quiere a Erika (textos provisionales).
+Dirección prevista: https://09ianaf.github.io/10-razones-para-odiarte/
 
-La web es responsive y está hecha en un único archivo, `index.html`. No necesita servidor, base de datos ni claves. Las fotos y los textos se personalizarán más adelante.
+## Contenido
+
+1. Contador automático de días desde el 2 de noviembre de 2023.
+2. Galería de fotos de Erika e Ian, actualmente con imágenes de muestra.
+3. Galería de París, actualmente con imágenes de muestra.
+4. Diez razones provisionales que se sustituirán por las definitivas.
+
+La experiencia empieza con una caja de regalo animada. Está diseñada para móvil y ordenador y funciona en un único archivo `index.html`, sin base de datos ni servidor. Las imágenes de muestra se cargan desde Unsplash; se cambiarán por las fotos personales cuando estén listas.
