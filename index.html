@@ -237,9 +237,6 @@ async function loadShared(){
    const state=await decodeState(token);applyState(state);
    document.body.classList.add('share-mode');document.body.classList.remove('edit-mode');
    document.getElementById('editorPanel')?.remove();
-   document.getElementById('openGift').style.display='none';
-   document.getElementById('intro').style.display='grid';
-   document.getElementById('site').classList.add('show');
    return true;
  }catch(error){setStatus('No se pudo abrir este enlace. Puede estar incompleto.');return false;}
 }
