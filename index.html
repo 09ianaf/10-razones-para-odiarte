@@ -269,23 +269,43 @@ async function decodeState(token){
  return JSON.parse(new TextDecoder().decode(raw));
 }
 async function loadShared(){
- if(!location.hash.startsWith(SHARE_PREFIX))return false;
+ // Detectar enlaces compartidos aunque el navegador normalice parte del hash.
+ const hash=window.location.hash||'';
+ const marker='wrapped=';
+ const markerIndex=hash.indexOf(marker);
+ if(markerIndex<0)return false;
+
+ // Activar solo lectura antes de decodificar: nunca abrir el editor por un fallo.
+ document.body.classList.add('share-mode');
+ document.body.classList.remove('edit-mode');
+ document.getElementById('editorPanel')?.remove();
+ const intro=document.getElementById('intro');
+ const gift=document.getElementById('gift');
+ const openButton=document.getElementById('openGift');
+ const site=document.getElementById('site');
+ gift?.classList.remove('open');
+ if(intro)intro.style.display='';
+ if(openButton)openButton.style.display='';
+ site?.classList.remove('show');
+ if(site)site.style.display='none';
+
+ const resetCoverPosition=()=>{
+   if('scrollRestoration'in history)history.scrollRestoration='manual';
+   window.scrollTo(0,0);
+ };
  try{
-   const token=decodeURIComponent(location.hash.slice(SHARE_PREFIX.length));
-   const state=await decodeState(token);applyState(state);
-   document.body.classList.add('share-mode');document.body.classList.remove('edit-mode');
-   document.getElementById('editorPanel')?.remove();
-   // Cada enlace compartido debe empezar siempre con la caja cerrada.
-   const intro=document.getElementById('intro');
-   const gift=document.getElementById('gift');
-   const openButton=document.getElementById('openGift');
-   const site=document.getElementById('site');
-   gift?.classList.remove('open');
-   if(intro)intro.style.display='';
-   if(openButton)openButton.style.display='';
-   site?.classList.remove('show');
+   const token=hash.slice(markerIndex+marker.length);
+   const state=await decodeState(token);
+   applyState(state);
+   resetCoverPosition();
+   requestAnimationFrame(resetCoverPosition);
    return true;
- }catch(error){setStatus('No se pudo abrir este enlace. Puede estar incompleto.');return false;}
+ }catch(error){
+   setStatus('No se pudo cargar el contenido de este enlace. La edición permanece bloqueada.');
+   resetCoverPosition();
+   requestAnimationFrame(resetCoverPosition);
+   return true;
+ }
 }
 function attachPhotoEditor(figure){
  const img=figure.querySelector('img');if(!img)return;
