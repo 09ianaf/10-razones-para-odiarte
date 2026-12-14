@@ -189,8 +189,10 @@ function getEditableNodes(){
  return [...document.querySelectorAll(selectors)];
 }
 function assignKeys(){
- getEditableNodes().forEach((el,i)=>el.dataset.editKey='t'+i);
- document.querySelectorAll('.shot img').forEach((img,i)=>img.dataset.photoKey='p'+i);
+ let ti=[...document.querySelectorAll('[data-edit-key]')].reduce((m,e)=>Math.max(m,Number((e.dataset.editKey||'t-1').slice(1))||0),-1)+1;
+ getEditableNodes().forEach(el=>{if(!el.dataset.editKey)el.dataset.editKey='t'+ti++;});
+ let pi=[...document.querySelectorAll('[data-photo-key]')].reduce((m,e)=>Math.max(m,Number((e.dataset.photoKey||'p-1').slice(1))||0),-1)+1;
+ document.querySelectorAll('.shot img').forEach(img=>{if(!img.dataset.photoKey)img.dataset.photoKey='p'+pi++;});
 }
 function safeMarkup(html){
  const doc=new DOMParser().parseFromString(html,'text/html');
@@ -208,10 +210,21 @@ function safeMarkup(html){
 function getState(){
  const texts={};getEditableNodes().forEach(el=>{texts[el.dataset.editKey]=el.innerHTML;});
  const photos={};document.querySelectorAll('.shot img').forEach(img=>{photos[img.dataset.photoKey]=img.src;});
- return {version:1,texts,photos};
+ return {version:1,texts,photos,photoGroups:[...document.querySelectorAll('.gallery')].map(g=>g.querySelectorAll('.shot').length)};
 }
 function applyState(state){
  if(!state||state.version!==1)return;
+ const galleries=[...document.querySelectorAll('.gallery')];
+ (state.photoGroups||[]).forEach((count,index)=>{
+   const gallery=galleries[index];if(!gallery)return;
+   while(gallery.querySelectorAll('.shot').length<count){
+     const figure=document.createElement('figure');figure.className='shot image-failed';
+     const img=document.createElement('img');img.alt='Foto del recuerdo';img.style.display='none';
+     const caption=document.createElement('figcaption');caption.textContent='Recuerdo';
+     figure.append(img,caption);gallery.appendChild(figure);
+   }
+ });
+ assignKeys();
  Object.entries(state.texts||{}).forEach(([key,value])=>{const el=document.querySelector('[data-edit-key="'+key+'"]');if(el)el.innerHTML=safeMarkup(String(value));});
  Object.entries(state.photos||{}).forEach(([key,value])=>{const img=document.querySelector('[data-photo-key="'+key+'"]');if(img&&typeof value==='string'&&(value.startsWith('data:image/')||value.startsWith('https://')||value.startsWith('http://')))img.src=value;});
 }
