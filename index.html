@@ -102,7 +102,8 @@ body{background:radial-gradient(ellipse at 50% 0%,#593348 0,transparent 42%),rad
 .editor-status{display:block;color:var(--gold);font-size:.75rem;line-height:1.5;margin-top:13px;overflow-wrap:anywhere}
 body.edit-mode [data-edit-key]{outline:1px dashed #efb9c944;outline-offset:3px;cursor:text}
 body.edit-mode [data-edit-key]:focus{outline:2px solid var(--gold);background:#ffffff0b}
-.photo-edit{position:absolute;z-index:3;top:10px;right:10px;border:1px solid #fff9;background:#17121bd9;color:#fff;border-radius:999px;padding:8px 11px;font-size:.62rem;cursor:pointer;letter-spacing:.05em}
+.photo-edit,.photo-delete{position:absolute;z-index:3;top:10px;border:1px solid #fff9;background:#17121bd9;color:#fff;border-radius:999px;padding:8px 11px;font-size:.62rem;cursor:pointer;letter-spacing:.05em}
+.photo-edit{right:10px}.photo-delete{left:10px;background:#572b3b;border-color:#f2c3d188}
 .shot{position:relative}.share-mode .editor-panel,.share-mode .photo-edit{display:none!important}.share-mode [data-edit-key]{outline:0!important;cursor:default!important}
 /* En los enlaces compartidos se conserva la portada como primera pantalla.
    El contenido permanece oculto hasta pulsar "Abrir nuestro wrapped". */
@@ -287,10 +288,20 @@ async function loadShared(){
  }catch(error){setStatus('No se pudo abrir este enlace. Puede estar incompleto.');return false;}
 }
 function attachPhotoEditor(figure){
- if(figure.querySelector('.photo-edit'))return;
  const img=figure.querySelector('img');if(!img)return;
- const button=document.createElement('button');button.type='button';button.className='photo-edit';button.textContent='Cambiar foto';
- button.addEventListener('click',()=>choosePhoto(img));figure.appendChild(button);
+ if(!figure.querySelector('.photo-edit')){
+   const button=document.createElement('button');button.type='button';button.className='photo-edit';button.textContent='Cambiar foto';
+   button.addEventListener('click',()=>choosePhoto(img));figure.appendChild(button);
+ }
+ if(!figure.querySelector('.photo-delete')){
+   const remove=document.createElement('button');remove.type='button';remove.className='photo-delete';remove.textContent='Eliminar';
+   remove.setAttribute('aria-label','Eliminar esta foto');
+   remove.addEventListener('click',()=>{
+     if(!confirm('¿Quieres eliminar esta foto de la galería?'))return;
+     figure.remove();assignKeys();saveDraft();
+   });
+   figure.appendChild(remove);
+ }
 }
 function addPhoto(gallery){
  const figure=document.createElement('figure');figure.className='shot image-failed';
