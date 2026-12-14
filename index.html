@@ -192,14 +192,27 @@ function assignKeys(){
  getEditableNodes().forEach((el,i)=>el.dataset.editKey='t'+i);
  document.querySelectorAll('.shot img').forEach((img,i)=>img.dataset.photoKey='p'+i);
 }
+function safeMarkup(html){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const allowed=new Set(['EM','BR','STRONG','I','B','U']);
+ const clean=node=>{
+   [...node.childNodes].forEach(child=>{
+     if(child.nodeType===1){
+       if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}
+       [...child.attributes].forEach(a=>child.removeAttribute(a.name));clean(child);
+     }else if(child.nodeType!==3){child.remove();}
+   });
+ };
+ clean(doc.body);return doc.body.innerHTML;
+}
 function getState(){
- const texts={};getEditableNodes().forEach(el=>{texts[el.dataset.editKey]=el.textContent;});
+ const texts={};getEditableNodes().forEach(el=>{texts[el.dataset.editKey]=el.innerHTML;});
  const photos={};document.querySelectorAll('.shot img').forEach(img=>{photos[img.dataset.photoKey]=img.src;});
  return {version:1,texts,photos};
 }
 function applyState(state){
  if(!state||state.version!==1)return;
- Object.entries(state.texts||{}).forEach(([key,value])=>{const el=document.querySelector('[data-edit-key="'+key+'"]');if(el)el.textContent=String(value);});
+ Object.entries(state.texts||{}).forEach(([key,value])=>{const el=document.querySelector('[data-edit-key="'+key+'"]');if(el)el.innerHTML=safeMarkup(String(value));});
  Object.entries(state.photos||{}).forEach(([key,value])=>{const img=document.querySelector('[data-photo-key="'+key+'"]');if(img&&typeof value==='string'&&(value.startsWith('data:image/')||value.startsWith('https://')||value.startsWith('http://')))img.src=value;});
 }
 function base64UrlEncode(bytes){
@@ -240,16 +253,30 @@ async function loadShared(){
    return true;
  }catch(error){setStatus('No se pudo abrir este enlace. Puede estar incompleto.');return false;}
 }
+function attachPhotoEditor(figure){
+ if(figure.querySelector('.photo-edit'))return;
+ const img=figure.querySelector('img');if(!img)return;
+ const button=document.createElement('button');button.type='button';button.className='photo-edit';button.textContent='Cambiar foto';
+ button.addEventListener('click',()=>choosePhoto(img));figure.appendChild(button);
+}
+function addPhoto(gallery){
+ const figure=document.createElement('figure');figure.className='shot image-failed';
+ const img=document.createElement('img');img.alt='Foto añadida';img.style.display='none';
+ const caption=document.createElement('figcaption');caption.textContent='Nuevo recuerdo';
+ figure.append(img,caption);gallery.appendChild(figure);
+ assignKeys();caption.contentEditable='true';caption.spellcheck=true;caption.addEventListener('input',saveDraft);
+ attachPhotoEditor(figure);saveDraft();choosePhoto(img);
+}
 function enableEditing(){
  document.body.classList.add('edit-mode');
  getEditableNodes().forEach(el=>{
    el.contentEditable='true';el.spellcheck=true;
    el.addEventListener('input',saveDraft);
  });
- document.querySelectorAll('.shot').forEach((figure,i)=>{
-   const img=figure.querySelector('img');if(!img)return;
-   const button=document.createElement('button');button.type='button';button.className='photo-edit';button.textContent='Cambiar foto';
-   button.addEventListener('click',()=>choosePhoto(img));figure.appendChild(button);
+ document.querySelectorAll('.shot').forEach(attachPhotoEditor);
+ document.querySelectorAll('.gallery').forEach(gallery=>{
+   const add=document.createElement('button');add.type='button';add.className='editor-btn add-photo-btn';add.textContent='+ Añadir otra foto';
+   add.addEventListener('click',()=>addPhoto(gallery));gallery.parentElement.appendChild(add);
  });
 }
 function saveDraft(){
@@ -269,7 +296,7 @@ function choosePhoto(img){
      const max=1000,scale=Math.min(1,max/Math.max(image.width,image.height));
      const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
      canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-     img.src=canvas.toDataURL('image/jpeg',.68);saveDraft();
+     img.src=canvas.toDataURL('image/jpeg',.68);img.style.display='block';img.parentElement.classList.remove('image-failed');saveDraft();
    };image.src=reader.result;};
    reader.readAsDataURL(file);
  });input.click();
