@@ -104,8 +104,14 @@ body.edit-mode [data-edit-key]{outline:1px dashed #efb9c944;outline-offset:3px;c
 body.edit-mode [data-edit-key]:focus{outline:2px solid var(--gold);background:#ffffff0b}
 .photo-edit{position:absolute;z-index:3;top:10px;right:10px;border:1px solid #fff9;background:#17121bd9;color:#fff;border-radius:999px;padding:8px 11px;font-size:.62rem;cursor:pointer;letter-spacing:.05em}
 .shot{position:relative}.share-mode .editor-panel,.share-mode .photo-edit{display:none!important}.share-mode [data-edit-key]{outline:0!important;cursor:default!important}
-.share-mode .intro{display:grid!important}.share-mode .intro .cta{display:none}.share-mode .site{display:block!important}
-.share-mode .intro{min-height:56svh}.share-mode .gift-stage{height:150px}.share-mode .gift{transform:scale(.72)}
+/* En los enlaces compartidos se conserva la portada como primera pantalla.
+   El contenido permanece oculto hasta pulsar "Abrir nuestro wrapped". */
+.share-mode .intro{display:grid!important;min-height:100svh}
+.share-mode .intro .cta{display:inline-block!important}
+.share-mode .site{display:none!important}
+.share-mode .site.show{display:block!important}
+.share-mode .gift-stage{height:285px}
+.share-mode .gift{transform:none}
 .share-mode .intro-copy{max-width:520px}
 @media(max-width:700px){.editor-panel{padding:19px}.editor-actions{display:grid;grid-template-columns:1fr}.editor-btn{width:100%}}
 
