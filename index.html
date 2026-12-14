@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17131b">
+  <title>10 razones para odiarte</title>
+  <meta name="description" content="Una pequeña declaración para Erika.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#17131b;--panel:#211a24;--rose:#e7afc5;--rose2:#c98fa9;--cream:#f8eaf0;--muted:#c9bac2;--line:#69515f}
+    *{box-sizing:border-box}
+    html{min-height:100%;background:var(--bg)}
+    body{margin:0;min-height:100vh;color:var(--cream);font-family:'DM Sans',sans-serif;background:radial-gradient(ellipse at 50% 35%,#332331 0%,#211a24 38%,#17131b 78%);overflow-x:hidden}
+    button{font:inherit}
+    .grain{position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+    .screen{min-height:100svh;display:none;align-items:center;justify-content:center;padding:32px 20px;position:relative}
+    .screen.active{display:flex;animation:fade .8s ease both}
+    .intro{text-align:center;width:min(100%,650px);padding:35px 20px}
+    .eyebrow{font-size:.68rem;letter-spacing:.28em;text-transform:uppercase;color:#d8b8c6}
+    h1,h2,.reason-text,.closing{font-family:'Playfair Display',Georgia,serif;font-weight:500}
+    h1{font-size:clamp(3.1rem,10vw,6.6rem);line-height:.98;letter-spacing:-.045em;margin:28px 0}
+    h1 em{display:block;color:var(--rose);font-weight:500}
+    .rule{height:1px;width:62px;background:var(--rose2);margin:28px auto}
+    .intro-copy{color:var(--muted);font-size:.98rem;line-height:1.8;max-width:380px;margin:0 auto}
+    .button{border:1px solid #a87e93;color:var(--cream);background:transparent;padding:14px 28px;letter-spacing:.12em;text-transform:uppercase;font-size:.7rem;cursor:pointer;transition:.3s ease;margin-top:34px}
+    .button:hover{background:var(--rose);border-color:var(--rose);color:#211a24;transform:translateY(-2px)}
+    .hint{display:block;margin-top:25px;color:#897c85;font-size:.68rem;letter-spacing:.08em}
+    .letter-wrap{width:min(100%,720px);padding:12px 0}
+    .letter{background:linear-gradient(145deg,rgba(42,32,44,.96),rgba(29,23,32,.98));border:1px solid rgba(201,143,169,.35);padding:clamp(25px,6vw,58px);box-shadow:0 25px 90px #08060b66;position:relative}
+    .letter:before,.letter:after{content:"";position:absolute;width:34px;height:34px;border-color:#a87e93;opacity:.7}
+    .letter:before{top:12px;left:12px;border-top:1px solid;border-left:1px solid}
+    .letter:after{right:12px;bottom:12px;border-right:1px solid;border-bottom:1px solid}
+    .letter-top{display:flex;justify-content:space-between;gap:12px;align-items:center;color:#c9a9b8;font-size:.65rem;letter-spacing:.17em;text-transform:uppercase}
+    h2{font-size:clamp(2rem,6vw,3.4rem);text-align:center;line-height:1.1;margin:35px 0 12px}
+    .subtitle{text-align:center;color:var(--muted);font-size:.9rem;line-height:1.7;margin:0 auto 30px;max-width:460px}
+    .reveal{display:block;margin:0 auto 26px}
+    .reasons{display:none;list-style:none;padding:0;margin:25px 0 0;counter-reset:reason}
+    .reasons.visible{display:block;animation:fade .8s ease both}
+    .reasons li{display:grid;grid-template-columns:34px 1fr;gap:13px;padding:17px 0;border-top:1px solid rgba(201,143,169,.2);align-items:start}
+    .num{font-family:'Playfair Display',serif;color:var(--rose);font-size:1.3rem}
+    .reason-text{font-size:clamp(1.05rem,2.7vw,1.28rem);line-height:1.55;color:#f0e4e9}
+    .turn{display:none;text-align:center;padding:30px 8px 8px;animation:fade 1s ease both}
+    .turn.visible{display:block}
+    .turn .small{color:#d8b8c6;letter-spacing:.22em;text-transform:uppercase;font-size:.65rem}
+    .closing{font-size:clamp(1.7rem,5vw,2.7rem);line-height:1.3;color:var(--rose);margin:17px auto;max-width:560px}
+    .signature{color:var(--muted);font-size:.9rem;line-height:1.8}
+    .back{display:block;margin:28px auto 0;border:0;background:none;color:#b99aaa;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+    .back:hover{color:var(--cream)}
+    @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:520px){.screen{padding:20px 14px}.letter{padding:34px 22px}.letter-top{font-size:.56rem}.button{width:100%;max-width:290px}.reasons li{grid-template-columns:26px 1fr;gap:9px;padding:14px 0}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <main>
+    <section class="screen active" id="intro" aria-labelledby="main-title">
+      <div class="intro">
+        <div class="eyebrow">Una pequeña declaración</div>
+        <h1 id="main-title">10 razones <em>para odiarte.</em></h1>
+        <div class="rule"></div>
+        <p class="intro-copy">Hay cosas que llevo tiempo queriendo decirte.<br>Y creo que ha llegado el momento.</p>
+        <button class="button" id="continue">Continuar <span aria-hidden="true">→</span></button>
+        <span class="hint">Inspirado en una historia que merece otro final.</span>
+      </div>
+    </section>
+
+    <section class="screen" id="poem" aria-labelledby="poem-title">
+      <div class="letter-wrap">
+        <article class="letter">
+          <div class="letter-top"><span>Para Erika</span><span>Con cariño · 01</span></div>
+          <h2 id="poem-title">10 razones para odiarte</h2>
+          <p class="subtitle" id="lead">Y ahora sí… estas son las diez razones.</p>
+          <button class="button reveal" id="reveal">Descubrir la verdad</button>
+          <ol class="reasons" id="reasons">
+            <li><span class="num">01</span><span class="reason-text">Porque consigues alegrarme incluso los días más normales.</span></li>
+            <li><span class="num">02</span><span class="reason-text">Porque contigo, hasta el plan más sencillo acaba siendo especial.</span></li>
+            <li><span class="num">03</span><span class="reason-text">Porque me encanta tu forma de ser, incluso en esos pequeños detalles que quizá tú ni notas.</span></li>
+            <li><span class="num">04</span><span class="reason-text">Porque eres la primera persona con la que quiero compartir las cosas buenas que me pasan.</span></li>
+            <li><span class="num">05</span><span class="reason-text">Porque haces que una conversación cualquiera se convierta en uno de mis momentos favoritos.</span></li>
+            <li><span class="num">06</span><span class="reason-text">Porque a tu lado puedo ser yo mismo, sin tener que aparentar nada.</span></li>
+            <li><span class="num">07</span><span class="reason-text">Porque incluso cuando no estamos haciendo nada, me gusta estar contigo.</span></li>
+            <li><span class="num">08</span><span class="reason-text">Porque me inspiras a cuidar más de lo que tenemos y a seguir construyendo juntos.</span></li>
+            <li><span class="num">09</span><span class="reason-text">Porque hay recuerdos contigo que volvería a vivir una y mil veces.</span></li>
+            <li><span class="num">10</span><span class="reason-text">Porque, después de todo, no se me ocurre ninguna razón para odiarte… y muchísimas para quererte.</span></li>
+          </ol>
+          <div class="turn" id="turn">
+            <div class="rule"></div>
+            <div class="small">La verdad</div>
+            <p class="closing">No son 10 razones para odiarte.<br>Son 10 razones por las que te quiero.</p>
+            <p class="signature">Y podría escribir muchas más.<br>Esto solo es el principio.</p>
+            <button class="back" id="restart">Volver a leer desde el principio ↗</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script>
+    const intro = document.getElementById('intro');
+    const poem = document.getElementById('poem');
+    const reveal = document.getElementById('reveal');
+    const reasons = document.getElementById('reasons');
+    const turn = document.getElementById('turn');
+    const lead = document.getElementById('lead');
+    document.getElementById('continue').addEventListener('click', () => {
+      intro.classList.remove('active');
+      poem.classList.add('active');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+    reveal.addEventListener('click', () => {
+      reveal.hidden = true;
+      lead.textContent = 'En realidad, no son razones para odiarte. Son razones por las que te quiero.';
+      reasons.classList.add('visible');
+      turn.classList.add('visible');
+    });
+    document.getElementById('restart').addEventListener('click', () => {
+      reasons.classList.remove('visible');
+      turn.classList.remove('visible');
+      reveal.hidden = false;
+      lead.textContent = 'Y ahora sí… estas son las diez razones.';
+      poem.classList.remove('active');
+      intro.classList.add('active');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  </script>
+</body>
+</html>
