@@ -201,7 +201,7 @@ function safeMarkup(html){
  const clean=node=>{
    [...node.childNodes].forEach(child=>{
      if(child.nodeType===1){
-       if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}
+       if(!allowed.has(child.tagName)){clean(child);child.replaceWith(...child.childNodes);return;}
        [...child.attributes].forEach(a=>child.removeAttribute(a.name));clean(child);
      }else if(child.nodeType!==3){child.remove();}
    });
@@ -307,10 +307,10 @@ function choosePhoto(img){
    const file=input.files&&input.files[0];if(!file)return;
    const reader=new FileReader();
    reader.onload=()=>{const image=new Image();image.onload=()=>{
-     const max=1000,scale=Math.min(1,max/Math.max(image.width,image.height));
+     const max=720,scale=Math.min(1,max/Math.max(image.width,image.height));
      const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale);
      canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-     img.src=canvas.toDataURL('image/jpeg',.68);img.style.display='block';img.parentElement.classList.remove('image-failed');saveDraft();
+     img.src=canvas.toDataURL('image/jpeg',.52);img.style.display='block';img.parentElement.classList.remove('image-failed');saveDraft();
    };image.src=reader.result;};
    reader.readAsDataURL(file);
  });input.click();
